@@ -51,7 +51,7 @@ struct OverlapKeyHash {
 namespace model {
 
 extern int root_universe;      //!< Index of root universe
-extern "C" int n_coord_levels; //!< Number of CSG coordinate levels
+extern "C" OPENMC_API int n_coord_levels; //!< Number of CSG coordinate levels
 
 extern vector<int64_t> overlap_check_count;
 

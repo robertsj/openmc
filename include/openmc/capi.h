@@ -5,6 +5,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "openmc/export.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -326,20 +328,20 @@ int openmc_properties_export(const char* filename);
 int openmc_properties_import(const char* filename);
 
 // Error codes
-extern int OPENMC_E_UNASSIGNED;
-extern int OPENMC_E_ALLOCATE;
-extern int OPENMC_E_OUT_OF_BOUNDS;
-extern int OPENMC_E_INVALID_SIZE;
-extern int OPENMC_E_INVALID_ARGUMENT;
-extern int OPENMC_E_INVALID_TYPE;
-extern int OPENMC_E_INVALID_ID;
-extern int OPENMC_E_GEOMETRY;
-extern int OPENMC_E_DATA;
-extern int OPENMC_E_PHYSICS;
-extern int OPENMC_E_WARNING;
+extern OPENMC_API int OPENMC_E_UNASSIGNED;
+extern OPENMC_API int OPENMC_E_ALLOCATE;
+extern OPENMC_API int OPENMC_E_OUT_OF_BOUNDS;
+extern OPENMC_API int OPENMC_E_INVALID_SIZE;
+extern OPENMC_API int OPENMC_E_INVALID_ARGUMENT;
+extern OPENMC_API int OPENMC_E_INVALID_TYPE;
+extern OPENMC_API int OPENMC_E_INVALID_ID;
+extern OPENMC_API int OPENMC_E_GEOMETRY;
+extern OPENMC_API int OPENMC_E_DATA;
+extern OPENMC_API int OPENMC_E_PHYSICS;
+extern OPENMC_API int OPENMC_E_WARNING;
 
 // Global variables
-extern char openmc_err_msg[256];
+extern OPENMC_API char openmc_err_msg[256];
 
 #ifdef __cplusplus
 }

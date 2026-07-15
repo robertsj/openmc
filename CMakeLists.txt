@@ -187,6 +187,12 @@ if(NOT DEFINED HDF5_PREFER_PARALLEL)
   endif()
 endif()
 
+if(MSVC)
+  # Prefer static HDF5 on Windows so Python can load libopenmc.dll without
+  # needing to discover a separate HDF5 DLL tree at runtime.
+  set(HDF5_USE_STATIC_LIBRARIES TRUE)
+endif()
+
 find_package(HDF5 REQUIRED COMPONENTS C HL)
 
 # Remove HDF5 transitive dependencies that are system libraries
@@ -480,16 +486,23 @@ list(APPEND libopenmc_SOURCES
   src/external/quartic_solver.cpp
   src/external/Faddeeva.cc)
 
+#===============================================================================
+# openmc library
+#===============================================================================
+add_library(libopenmc SHARED ${libopenmc_SOURCES})
+
 # For Visual Studio compilers
 if(MSVC)
-  # Use static library (otherwise explicit symbol portings are needed)
-  add_library(libopenmc STATIC ${libopenmc_SOURCES})
+  # Export function/class symbols without annotating every declaration. Global
+  # variables accessed from Python through ctypes still use OPENMC_API.
+  set_target_properties(libopenmc PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
+  target_compile_definitions(libopenmc PRIVATE OPENMC_DLL_EXPORTS)
 
   # To use the shared HDF5 libraries on Windows, the H5_BUILT_AS_DYNAMIC_LIB
   # compile definition must be specified.
-  target_compile_definitions(libopenmc PRIVATE -DH5_BUILT_AS_DYNAMIC_LIB)
-else()
-  add_library(libopenmc SHARED ${libopenmc_SOURCES})
+  if(NOT HDF5_USE_STATIC_LIBRARIES)
+    target_compile_definitions(libopenmc PRIVATE -DH5_BUILT_AS_DYNAMIC_LIB)
+  endif()
 endif()
 
 add_library(OpenMC::libopenmc ALIAS libopenmc)

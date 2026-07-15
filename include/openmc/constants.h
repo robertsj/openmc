@@ -10,6 +10,7 @@
 
 #include "openmc/array.h"
 #include "openmc/atomic_mass.h"
+#include "openmc/export.h"
 #include "openmc/vector.h"
 #include "openmc/version.h"
 
