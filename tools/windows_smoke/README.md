@@ -34,7 +34,7 @@ test-data `cross_sections.xml` path explicitly. `OPENMC_WINDOWS_EXE` and
 
 `run_windows_python_api_smoke.py` tests the first student-facing workflow:
 Windows Python builds the model with the OpenMC Python API, exports XML, runs
-the native Windows executable through `openmc.run(openmc_exec=...)`, and verifies
+the native Windows executable through `openmc.run(...)`, and verifies
 the resulting statepoint.
 
 On Jeremy's workstation:

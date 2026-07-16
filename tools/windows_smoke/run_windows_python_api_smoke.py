@@ -18,7 +18,6 @@ except ImportError as exc:  # pragma: no cover - exercised by environment setup
     ) from exc
 
 
-DEFAULT_OPENMC_EXE = Path(r"C:\Users\Jeremy\src\openmc-win\build-msvc-serial\bin\Release\openmc.exe")
 DEFAULT_CROSS_SECTIONS = Path(r"C:\Users\Jeremy\Downloads\openmc-smoke-test\xs\cross_sections.xml")
 DEFAULT_WORK_DIR = Path(r"C:\Users\Jeremy\Downloads\openmc-python-api-smoke-test")
 
@@ -108,8 +107,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--openmc-exe",
         type=Path,
-        default=DEFAULT_OPENMC_EXE,
-        help="Path to native Windows openmc.exe.",
+        help="Optional path to native Windows openmc.exe. If omitted, OpenMC's normal executable discovery is used.",
     )
     parser.add_argument(
         "--cross-sections",
@@ -128,7 +126,7 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
-    if not args.openmc_exe.exists():
+    if args.openmc_exe is not None and not args.openmc_exe.exists():
         raise SystemExit(f"OpenMC executable does not exist: {args.openmc_exe}")
     if not args.cross_sections.exists():
         raise SystemExit(f"Cross-section index does not exist: {args.cross_sections}")
@@ -138,12 +136,15 @@ def main() -> None:
     model.export_to_xml(directory=args.work_dir)
 
     print(f"OpenMC Python: {openmc.__version__} ({openmc.__file__})")
-    print(f"OpenMC executable: {args.openmc_exe}")
+    print(f"OpenMC executable: {args.openmc_exe if args.openmc_exe is not None else 'default discovery'}")
     print(f"Work directory: {args.work_dir}")
 
     # Use the subprocess executor path deliberately. On executable-only Windows
     # builds, Model.run() may import openmc.lib while checking initialization.
-    openmc.run(cwd=args.work_dir, openmc_exec=str(args.openmc_exe), output=True)
+    run_kwargs = {"cwd": args.work_dir, "output": True}
+    if args.openmc_exe is not None:
+        run_kwargs["openmc_exec"] = str(args.openmc_exe)
+    openmc.run(**run_kwargs)
     verify_statepoint(args.work_dir)
 
 

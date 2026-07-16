@@ -4,6 +4,7 @@ import os
 import subprocess
 
 import openmc
+from .executable import find_openmc_executable
 from .plots import _get_plot_image
 
 
@@ -56,7 +57,7 @@ def _process_CLI_arguments(volume=False, geometry_debug=False, particles=None,
 
     """
 
-    args = [openmc_exec]
+    args = [find_openmc_executable(openmc_exec)]
 
     if volume:
         args.append('--volume')
@@ -149,7 +150,7 @@ def plot_geometry(output=True, openmc_exec='openmc', cwd='.', path_input=None):
         If the `openmc` executable returns a non-zero status
 
     """
-    args = [openmc_exec, '-p']
+    args = [find_openmc_executable(openmc_exec), '-p']
     if path_input is not None:
         args += [path_input]
     _run(args, output, cwd)

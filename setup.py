@@ -7,8 +7,10 @@ from wheel.bdist_wheel import bdist_wheel
 class BinaryDistributionWheel(bdist_wheel):
     def finalize_options(self):
         super().finalize_options()
-        lib_dir = Path(__file__).parent / "openmc" / "lib"
-        if any(lib_dir.glob("libopenmc.*")):
+        package_dir = Path(__file__).parent / "openmc"
+        lib_dir = package_dir / "lib"
+        bin_dir = package_dir / "bin"
+        if any(lib_dir.glob("libopenmc.*")) or any(bin_dir.glob("openmc*")):
             self.root_is_pure = False
 
 
