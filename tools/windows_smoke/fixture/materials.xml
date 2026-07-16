@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<materials>
+  <material id="1" name="oxygen smoke material">
+    <density value="1.0" units="g/cm3"/>
+    <nuclide name="O16" ao="1.0"/>
+  </material>
+</materials>
