@@ -30,6 +30,62 @@ For a packaged wheel or CI job, pass the installed `openmc.exe` path and the
 test-data `cross_sections.xml` path explicitly. `OPENMC_WINDOWS_EXE` and
 `OPENMC_WINDOWS_CROSS_SECTIONS` can also be used as defaults.
 
+## Windows executable wheel
+
+`build_windows_executable_wheel.py` builds from a temporary detached worktree,
+stages a native Windows `openmc.exe` into `openmc/bin/openmc.exe`, creates a
+`py3-none-win_amd64` wheel, and verifies that the wheel is platform-tagged and
+contains the executable.
+
+From WSL on Jeremy's workstation:
+
+```bash
+python tools/windows_smoke/build_windows_executable_wheel.py \
+  --python /home/robertsj/miniforge3/envs/openmc/bin/python \
+  --version 0.15.4.devNNN \
+  --require-public-version
+```
+
+The explicit version is important for TestPyPI trials. The default
+setuptools-scm version for an unreleased commit may include a local `+g...`
+suffix; `--version` produces a public, unique version suitable for a package
+index. Change the version before each upload attempt because package indexes do
+not allow replacing an existing file for the same project version.
+
+The checked wheel is copied to:
+
+```text
+dist/windows-executable/
+```
+
+Before uploading, run:
+
+```bash
+python -m twine check dist/windows-executable/*.whl
+```
+
+To upload to TestPyPI after logging in and creating an API token:
+
+```bash
+python -m twine upload --repository testpypi dist/windows-executable/*.whl
+```
+
+TestPyPI has a separate account and project namespace from PyPI. If the `openmc`
+project name is not available to the uploader on TestPyPI, use the wheel file
+directly or publish from an account that owns that TestPyPI project.
+
+On another Windows machine, install from TestPyPI with PyPI enabled for
+dependencies:
+
+```powershell
+py -m venv openmc-wheel-test
+openmc-wheel-test\Scripts\python.exe -m pip install --upgrade pip
+openmc-wheel-test\Scripts\python.exe -m pip install `
+  --index-url https://test.pypi.org/simple/ `
+  --extra-index-url https://pypi.org/simple/ `
+  openmc==0.15.4.devNNN
+```
+
 ## Python API smoke path
 
 `run_windows_python_api_smoke.py` tests the first student-facing workflow:
