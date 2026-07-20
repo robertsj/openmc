@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and check a Windows wheel that bundles ``openmc.exe``."""
+"""Build and check a Windows wheel that bundles native Windows artifacts."""
 
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ DEFAULT_OPENMC_EXE = Path(
         "/mnt/c/Users/Jeremy/src/openmc-win/build-msvc-serial/bin/Release/openmc.exe",
     )
 )
+DEFAULT_LIBOPENMC_DLL = os.environ.get("OPENMC_WINDOWS_LIBOPENMC")
 DEFAULT_OUT_DIR = SOURCE_ROOT / "dist" / "windows-executable"
 
 
@@ -93,6 +94,13 @@ def copy_executable(openmc_exe: Path, build_tree: Path) -> Path:
     return bundled_exe
 
 
+def copy_shared_library(libopenmc_dll: Path, build_tree: Path) -> Path:
+    bundled_dll = build_tree / "openmc" / "lib" / "libopenmc.dll"
+    bundled_dll.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(libopenmc_dll, bundled_dll)
+    return bundled_dll
+
+
 def build_wheel(
     *,
     build_tree: Path,
@@ -148,6 +156,7 @@ def check_wheel(
     *,
     plat_name: str,
     require_public_version: bool,
+    require_libopenmc_dll: bool,
 ) -> str:
     expected_tag = f"py3-none-{plat_name}"
     with zipfile.ZipFile(wheel_path) as wheel:
@@ -165,6 +174,23 @@ def check_wheel(
         info = wheel.getinfo(exe_members[0])
         if info.file_size <= 0:
             raise SystemExit(f"Bundled executable is empty: {exe_members[0]}")
+
+        dll_members = [
+            name
+            for name in names
+            if name == "openmc/lib/libopenmc.dll"
+            or name.endswith("/openmc/lib/libopenmc.dll")
+        ]
+        if require_libopenmc_dll:
+            if len(dll_members) != 1:
+                found = ", ".join(dll_members) or "none"
+                raise SystemExit(f"Expected one bundled libopenmc.dll; found {found}")
+
+            dll_info = wheel.getinfo(dll_members[0])
+            if dll_info.file_size <= 0:
+                raise SystemExit(f"Bundled shared library is empty: {dll_members[0]}")
+        else:
+            dll_info = None
 
         wheel_metadata = read_member_text(wheel, ".dist-info/WHEEL")
         if "Root-Is-Purelib: false" not in wheel_metadata:
@@ -188,6 +214,8 @@ def check_wheel(
     print(f"  package: {name} {version}")
     print(f"  tag: {expected_tag}")
     print(f"  executable: {exe_members[0]} ({info.file_size} bytes)")
+    if dll_info is not None:
+        print(f"  shared library: {dll_members[0]} ({dll_info.file_size} bytes)")
     return version
 
 
@@ -206,6 +234,15 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=DEFAULT_OPENMC_EXE,
         help="Native Windows openmc.exe to bundle.",
+    )
+    parser.add_argument(
+        "--libopenmc-dll",
+        type=Path,
+        default=Path(DEFAULT_LIBOPENMC_DLL) if DEFAULT_LIBOPENMC_DLL else None,
+        help=(
+            "Native Windows libopenmc.dll to bundle. If omitted, the wheel "
+            "contains only the executable bundle."
+        ),
     )
     parser.add_argument(
         "--python",
@@ -252,11 +289,14 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
     openmc_exe = args.openmc_exe.expanduser()
+    libopenmc_dll = args.libopenmc_dll.expanduser() if args.libopenmc_dll else None
     python = args.python.expanduser()
     out_dir = args.out_dir.expanduser()
 
     if not openmc_exe.exists():
         raise SystemExit(f"OpenMC executable does not exist: {openmc_exe}")
+    if libopenmc_dll is not None and not libopenmc_dll.exists():
+        raise SystemExit(f"OpenMC shared library does not exist: {libopenmc_dll}")
     if not python.exists():
         raise SystemExit(f"Build Python does not exist: {python}")
     if not args.allow_tracked_dirty:
@@ -270,6 +310,9 @@ def main() -> None:
         worktree_added = True
         bundled_exe = copy_executable(openmc_exe, build_tree)
         print(f"Bundled executable staged at {bundled_exe}")
+        if libopenmc_dll is not None:
+            bundled_dll = copy_shared_library(libopenmc_dll, build_tree)
+            print(f"Bundled shared library staged at {bundled_dll}")
 
         wheel_path = build_wheel(
             build_tree=build_tree,
@@ -281,6 +324,7 @@ def main() -> None:
             wheel_path,
             plat_name=args.plat_name,
             require_public_version=args.require_public_version,
+            require_libopenmc_dll=libopenmc_dll is not None,
         )
         copy_wheel(wheel_path, out_dir)
     finally:

@@ -33,18 +33,24 @@ test-data `cross_sections.xml` path explicitly. `OPENMC_WINDOWS_EXE` and
 ## Windows executable wheel
 
 `build_windows_executable_wheel.py` builds from a temporary detached worktree,
-stages a native Windows `openmc.exe` into `openmc/bin/openmc.exe`, creates a
+stages a native Windows `openmc.exe` into `openmc/bin/openmc.exe`, optionally
+stages `libopenmc.dll` into `openmc/lib/libopenmc.dll`, creates a
 `py3-none-win_amd64` wheel, and verifies that the wheel is platform-tagged and
-contains the executable.
+contains the requested native artifacts.
 
 From WSL on Jeremy's workstation:
 
 ```bash
 python tools/windows_smoke/build_windows_executable_wheel.py \
+  --openmc-exe /mnt/c/Users/Jeremy/src/openmc-win-dll/build-msvc-serial-dll/bin/Release/openmc.exe \
+  --libopenmc-dll /mnt/c/Users/Jeremy/src/openmc-win-dll/build-msvc-serial-dll/bin/Release/libopenmc.dll \
   --python /home/robertsj/miniforge3/envs/openmc/bin/python \
   --version 0.15.4.devNNN \
   --require-public-version
 ```
+
+Omit `--libopenmc-dll` for an executable-only wheel. If
+`OPENMC_WINDOWS_LIBOPENMC` is set, the builder uses it as the default DLL path.
 
 The explicit version is important for TestPyPI trials. The default
 setuptools-scm version for an unreleased commit may include a local `+g...`
