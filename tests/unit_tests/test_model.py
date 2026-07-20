@@ -1,3 +1,4 @@
+import builtins
 from math import pi
 from pathlib import Path
 import os
@@ -327,6 +328,29 @@ def test_run(run_in_tmpdir, pin_model_attributes, mpi_intracomm):
         test_model.run(tracks=True)
 
     test_model.finalize_lib()
+
+
+def test_run_with_unloadable_lib_uses_cli(monkeypatch, tmp_path):
+    real_import = builtins.__import__
+
+    def import_without_lib(name, globals=None, locals=None, fromlist=(), level=0):
+        if name == 'openmc.lib':
+            raise OSError('libopenmc could not be loaded')
+        return real_import(name, globals, locals, fromlist, level)
+
+    run_args = []
+    model = openmc.Model()
+
+    monkeypatch.setattr(builtins, '__import__', import_without_lib)
+    monkeypatch.setattr(
+        openmc.Model, 'export_to_model_xml', lambda self, **kwargs: None)
+    monkeypatch.setattr(openmc, 'run', lambda *args: run_args.append(args))
+
+    sp_path = model.run(cwd=tmp_path, output=False, openmc_exec='openmc.exe')
+
+    assert sp_path is None
+    assert run_args
+    assert run_args[0][7] == 'openmc.exe'
 
 
 def test_plots(run_in_tmpdir, pin_model_attributes, mpi_intracomm):

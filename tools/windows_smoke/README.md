@@ -99,10 +99,10 @@ On Jeremy's workstation:
 C:\Users\Jeremy\anaconda3\python.exe tools\windows_smoke\run_windows_python_api_smoke.py
 ```
 
-This script intentionally uses `openmc.run(...)` rather than `Model.run(...)`.
-The executable-only Windows build does not yet provide a working `openmc.lib`,
-and `Model.run()` checks library initialization before taking the subprocess
-path.
+This script intentionally uses `openmc.run(...)` so it tests packaged
+executable discovery directly. The executable-only Windows build does not yet
+provide a working `openmc.lib`, but `Model.run()` should fall back to this same
+subprocess path when the C API cannot be loaded.
 
 To test an installed wheel from a normal Windows command prompt, run the smoke
 script from outside the source checkout and omit `--openmc-exe`. This verifies
@@ -116,17 +116,16 @@ C:\Users\Jeremy\Downloads\openmc-wheel-smoke-venv\Scripts\python.exe ^
   --work-dir C:\Users\Jeremy\Downloads\openmc-cmd-python-api-smoke-test
 ```
 
-For executable-only Windows wheels, the supported Python-facing path is:
+For notebook-style use with executable-only Windows wheels, the supported
+Python-facing path is:
+
+```python
+sp_path = model.run(cwd=work_dir)
+```
+
+For lower-level subprocess tests, this equivalent direct path remains useful:
 
 ```python
 model.export_to_xml(directory=work_dir)
 openmc.run(cwd=work_dir)
-```
-
-If this limitation is surfaced as an exception later, use wording like:
-
-```text
-Model.run() requires a loadable OpenMC shared library through openmc.lib. This
-Windows package only includes the OpenMC executable. Export the model to XML
-and call openmc.run(cwd=...) to run the bundled openmc.exe.
 ```

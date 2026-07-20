@@ -139,8 +139,8 @@ def main() -> None:
     print(f"OpenMC executable: {args.openmc_exe if args.openmc_exe is not None else 'default discovery'}")
     print(f"Work directory: {args.work_dir}")
 
-    # Use the subprocess executor path deliberately. On executable-only Windows
-    # builds, Model.run() may import openmc.lib while checking initialization.
+    # Use the subprocess executor path directly so this smoke test isolates
+    # packaged executable discovery from Model.run() behavior.
     run_kwargs = {"cwd": args.work_dir, "output": True}
     if args.openmc_exe is not None:
         run_kwargs["openmc_exec"] = str(args.openmc_exe)
