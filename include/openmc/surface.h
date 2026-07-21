@@ -12,6 +12,7 @@
 #include "openmc/boundary_condition.h"
 #include "openmc/bounding_box.h"
 #include "openmc/constants.h"
+#include "openmc/export.h"
 #include "openmc/memory.h" // for unique_ptr
 #include "openmc/particle.h"
 #include "openmc/position.h"
@@ -26,8 +27,8 @@ namespace openmc {
 class Surface;
 
 namespace model {
-extern std::unordered_map<int, int> surface_map;
-extern vector<unique_ptr<Surface>> surfaces;
+extern OPENMC_API std::unordered_map<int, int> surface_map;
+extern OPENMC_API vector<unique_ptr<Surface>> surfaces;
 } // namespace model
 
 //==============================================================================

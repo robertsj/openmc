@@ -58,8 +58,8 @@ class Mesh;
 
 namespace model {
 
-extern std::unordered_map<int32_t, int32_t> mesh_map;
-extern vector<unique_ptr<Mesh>> meshes;
+extern OPENMC_API std::unordered_map<int32_t, int32_t> mesh_map;
+extern OPENMC_API vector<unique_ptr<Mesh>> meshes;
 
 } // namespace model
 

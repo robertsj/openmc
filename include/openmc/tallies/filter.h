@@ -8,6 +8,7 @@
 #include "pugixml.hpp"
 
 #include "openmc/constants.h"
+#include "openmc/export.h"
 #include "openmc/hdf5_interface.h"
 #include "openmc/memory.h"
 #include "openmc/particle.h"
@@ -153,7 +154,7 @@ private:
 
 namespace model {
 extern "C" int32_t n_filters;
-extern std::unordered_map<int, int> filter_map;
+extern OPENMC_API std::unordered_map<int, int> filter_map;
 extern vector<unique_ptr<Filter>> tally_filters;
 } // namespace model
 
