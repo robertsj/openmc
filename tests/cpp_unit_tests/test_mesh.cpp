@@ -30,14 +30,15 @@ TEST_CASE("Test mesh hdf5 roundtrip - regular")
   pugi::xml_node root = doc.child("mesh");
 
   auto mesh = RegularMesh(root);
+  const std::string filename = "test_mesh_regular.h5";
 
-  hid_t file_id = file_open("mesh.h5", 'w');
+  hid_t file_id = file_open(filename, 'w');
 
   mesh.to_hdf5(file_id);
 
   file_close(file_id);
 
-  hid_t file_id2 = file_open("mesh.h5", 'r');
+  hid_t file_id2 = file_open(filename, 'r');
 
   hid_t group = open_group(file_id2, "mesh 1");
 
@@ -47,7 +48,7 @@ TEST_CASE("Test mesh hdf5 roundtrip - regular")
 
   file_close(file_id2);
 
-  remove("mesh.h5");
+  remove(filename.c_str());
 
   REQUIRE(mesh2.shape_ == mesh.shape_);
 
@@ -76,14 +77,15 @@ TEST_CASE("Test mesh hdf5 roundtrip - rectilinear")
   pugi::xml_node root = doc.child("mesh");
 
   auto mesh = RectilinearMesh(root);
+  const std::string filename = "test_mesh_rectilinear.h5";
 
-  hid_t file_id = file_open("mesh.h5", 'w');
+  hid_t file_id = file_open(filename, 'w');
 
   mesh.to_hdf5(file_id);
 
   file_close(file_id);
 
-  hid_t file_id2 = file_open("mesh.h5", 'r');
+  hid_t file_id2 = file_open(filename, 'r');
 
   hid_t group = open_group(file_id2, "mesh 1");
 
@@ -93,7 +95,7 @@ TEST_CASE("Test mesh hdf5 roundtrip - rectilinear")
 
   file_close(file_id2);
 
-  remove("mesh.h5");
+  remove(filename.c_str());
 
   REQUIRE(mesh2.shape_ == mesh.shape_);
 
@@ -121,14 +123,15 @@ TEST_CASE("Test mesh hdf5 roundtrip - cylindrical")
   pugi::xml_node root = doc.child("mesh");
 
   auto mesh = CylindricalMesh(root);
+  const std::string filename = "test_mesh_cylindrical.h5";
 
-  hid_t file_id = file_open("mesh.h5", 'w');
+  hid_t file_id = file_open(filename, 'w');
 
   mesh.to_hdf5(file_id);
 
   file_close(file_id);
 
-  hid_t file_id2 = file_open("mesh.h5", 'r');
+  hid_t file_id2 = file_open(filename, 'r');
 
   hid_t group = open_group(file_id2, "mesh 1");
 
@@ -138,7 +141,7 @@ TEST_CASE("Test mesh hdf5 roundtrip - cylindrical")
 
   file_close(file_id2);
 
-  remove("mesh.h5");
+  remove(filename.c_str());
 
   REQUIRE(mesh2.shape_ == mesh.shape_);
 
@@ -166,14 +169,15 @@ TEST_CASE("Test mesh hdf5 roundtrip - spherical")
   pugi::xml_node root = doc.child("mesh");
 
   auto mesh = SphericalMesh(root);
+  const std::string filename = "test_mesh_spherical.h5";
 
-  hid_t file_id = file_open("mesh.h5", 'w');
+  hid_t file_id = file_open(filename, 'w');
 
   mesh.to_hdf5(file_id);
 
   file_close(file_id);
 
-  hid_t file_id2 = file_open("mesh.h5", 'r');
+  hid_t file_id2 = file_open(filename, 'r');
 
   hid_t group = open_group(file_id2, "mesh 1");
 
@@ -183,7 +187,7 @@ TEST_CASE("Test mesh hdf5 roundtrip - spherical")
 
   file_close(file_id2);
 
-  remove("mesh.h5");
+  remove(filename.c_str());
 
   REQUIRE(mesh2.shape_ == mesh.shape_);
 
@@ -223,8 +227,9 @@ TEST_CASE("Test multiple meshes HDF5 roundtrip - spherical")
     dynamic_cast<SphericalMesh*>(model::meshes[0].get());
   const auto regular_mesh_xml =
     dynamic_cast<RegularMesh*>(model::meshes[1].get());
+  const std::string filename = "test_mesh_multiple.h5";
 
-  hid_t file_id = file_open("meshes.h5", 'w');
+  hid_t file_id = file_open(filename, 'w');
 
   hid_t root_group = create_group(file_id, "root");
 
@@ -234,7 +239,7 @@ TEST_CASE("Test multiple meshes HDF5 roundtrip - spherical")
 
   file_close(file_id);
 
-  hid_t file_id2 = file_open("meshes.h5", 'r');
+  hid_t file_id2 = file_open(filename, 'r');
 
   hid_t root_group_read = open_group(file_id2, "root");
 
@@ -258,7 +263,7 @@ TEST_CASE("Test multiple meshes HDF5 roundtrip - spherical")
   const auto regular_mesh_hdf5 = dynamic_cast<RegularMesh*>(
     model::meshes[model::mesh_map[regular_mesh_xml->id_]].get());
 
-  remove("meshes.h5");
+  remove(filename.c_str());
 
   REQUIRE(spherical_mesh_hdf5->shape_ == spherical_mesh_xml->shape_);
   REQUIRE(spherical_mesh_hdf5->grid_ == spherical_mesh_xml->grid_);
