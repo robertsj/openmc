@@ -43,6 +43,8 @@ TEST_CASE("Test mesh hdf5 roundtrip - regular")
 
   auto mesh2 = RegularMesh(group);
 
+  close_group(group);
+
   file_close(file_id2);
 
   remove("mesh.h5");
@@ -87,6 +89,8 @@ TEST_CASE("Test mesh hdf5 roundtrip - rectilinear")
 
   auto mesh2 = RectilinearMesh(group);
 
+  close_group(group);
+
   file_close(file_id2);
 
   remove("mesh.h5");
@@ -130,6 +134,8 @@ TEST_CASE("Test mesh hdf5 roundtrip - cylindrical")
 
   auto mesh2 = CylindricalMesh(group);
 
+  close_group(group);
+
   file_close(file_id2);
 
   remove("mesh.h5");
@@ -172,6 +178,8 @@ TEST_CASE("Test mesh hdf5 roundtrip - spherical")
   hid_t group = open_group(file_id2, "mesh 1");
 
   auto mesh2 = SphericalMesh(group);
+
+  close_group(group);
 
   file_close(file_id2);
 
@@ -220,8 +228,6 @@ TEST_CASE("Test multiple meshes HDF5 roundtrip - spherical")
 
   hid_t root_group = create_group(file_id, "root");
 
-  open_group(file_id, "root");
-
   meshes_to_hdf5(root_group);
 
   close_group(root_group);
@@ -235,6 +241,12 @@ TEST_CASE("Test multiple meshes HDF5 roundtrip - spherical")
   hid_t mesh_group_read = open_group(root_group_read, "meshes");
 
   read_meshes(mesh_group_read);
+
+  close_group(mesh_group_read);
+
+  close_group(root_group_read);
+
+  file_close(file_id2);
 
   // increment mesh IDs to avoid collision during read
   for (auto& mesh : model::meshes) {
